@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bibi de Apolo (oz) 🍼</title>
+  <style>
+    :root {
+      --bg-top: #eef4ff;
+      --bg-bottom: #f9fafc;
+      --card: rgba(255, 255, 255, 0.94);
+      --card-border: rgba(59, 130, 246, 0.16);
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --primary-soft: #eff6ff;
+      --warm: #f59e0b;
+      --warm-soft: #fef3c7;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ring: rgba(37, 99, 235, 0.22);
+      --shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding: 20px 16px 40px;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(96, 165, 250, 0.24), transparent 45%),
+        radial-gradient(circle at 88% 10%, rgba(251, 191, 36, 0.18), transparent 40%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 65%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 450px;
+      animation: fadeUp 0.4s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      box-shadow: 0 8px 18px -4px rgba(29, 78, 216, 0.45);
+      animation: floatGentle 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      transition: all 0.25s ease;
+    }
+
+    .pill-status.active {
+      background: var(--success-soft);
+      color: #065f46;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .status-card {
+      text-align: center;
+    }
+
+    .status-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .big-clock {
+      font-size: 2.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 6px 0 2px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .elapsed-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .elapsed-chip.due {
+      background: var(--warm-soft);
+      color: #92400e;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 8px;
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      transition: width 0.5s ease, background 0.3s ease;
+    }
+
+    .progress-fill.due {
+      background: linear-gradient(90deg, #fbbf24, #d97706);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    .stat-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .quick-oz {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .chip-oz {
+      border: 1px solid #dbeafe;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-oz:active {
+      transform: scale(0.95);
+      background: #dbeafe;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -6px rgba(29, 78, 216, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      margin-top: 10px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-top h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .btn-link.copy { color: var(--primary); }
+    .btn-link.danger { color: var(--danger); }
+
+    .feed-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .feed-item:last-child { border-bottom: none; }
+
+    .feed-time {
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feed-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .feed-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .oz-badge {
+      background: var(--warm-soft);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-del {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: #fee2e2;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 99;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-left">
+        <div class="avatar" aria-hidden="true">🍼</div>
+        <div>
+          <h1>Bibi de Apolo</h1>
+          <p>Registro en onzas (oz) · Aviso cada 2 h</p>
+        </div>
+      </div>
+      <span id="notifBadge" class="pill-status">Aviso off</span>
+    </header>
+
+    <section class="card status-card">
+      <div class="status-label">Última toma</div>
+      <div id="clockDisplay" class="big-clock">--:--</div>
+      <div id="dateDisplay" class="sub-meta">Aún sin tomas registradas</div>
+      <div id="elapsedChip" class="elapsed-chip">Listo para registrar</div>
+
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span id="progressLabelLeft">Ciclo: cada 2 h</span>
+          <span id="progressLabelRight">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-title">Total últimas 24h</div>
+        <div id="total24h" class="stat-value">0 oz</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">Tomas últimas 24h</div>
+        <div id="count24h" class="stat-value">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="form-grid">
+        <div>
+          <label for="ozInput">Cantidad (oz)</label>
+          <input type="number" id="ozInput" inputmode="decimal" step="0.5" min="0" max="30" placeholder="Ej. 4" />
+        </div>
+        <div>
+          <label for="intervalSelect">Repetir aviso cada</label>
+          <select id="intervalSelect">
+            <option value="0">Sin aviso</option>
+            <option value="1">1 hora</option>
+            <option value="1.5">1.5 horas</option>
+            <option value="2" selected>2 horas</option>
+            <option value="2.5">2.5 horas</option>
+            <option value="3">3 horas</option>
+            <option value="4">4 horas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="quick-oz" aria-label="Cantidades rápidas en onzas">
+        <button type="button" class="chip-oz" data-oz="2">+2 oz</button>
+        <button type="button" class="chip-oz" data-oz="3">+3 oz</button>
+        <button type="button" class="chip-oz" data-oz="4">+4 oz</button>
+        <button type="button" class="chip-oz" data-oz="6">+6 oz</button>
+      </div>
+
+      <button type="button" id="btnSave" class="btn-primary">Registrar bibi ahora</button>
+      <button type="button" id="btnNotif" class="btn-secondary">🔔 Activar notificaciones del navegador</button>
+    </section>
+
+    <section class="card">
+      <div class="history-top">
+        <h2>Historial reciente</h2>
+        <div class="history-actions">
+          <button type="button" id="btnCopy" class="btn-link copy">Copiar</button>
+          <button type="button" id="btnClear" class="btn-link danger">Limpiar</button>
+        </div>
+      </div>
+      <ul id="feedList" class="feed-list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "apolo_bibi_oz_v1";
+    const PREF_KEY = "apolo_bibi_oz_pref_v1";
+    let firstAlarmTimeout = null;
+    let repeatAlarmInterval = null;
+
+    const el = {
+      clockDisplay: document.getElementById("clockDisplay"),
+      dateDisplay: document.getElementById("dateDisplay"),
+      elapsedChip: document.getElementById("elapsedChip"),
+      progressLabelLeft: document.getElementById("progressLabelLeft"),
+      progressLabelRight: document.getElementById("progressLabelRight"),
+      progressFill: document.getElementById("progressFill"),
+      total24h: document.getElementById("total24h"),
+      count24h: document.getElementById("count24h"),
+      ozInput: document.getElementById("ozInput"),
+      intervalSelect: document.getElementById("intervalSelect"),
+      btnSave: document.getElementById("btnSave"),
+      btnNotif: document.getElementById("btnNotif"),
+      btnCopy: document.getElementById("btnCopy"),
+      btnClear: document.getElementById("btnClear"),
+      feedList: document.getElementById("feedList"),
+      notifBadge: document.getElementById("notifBadge"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2300);
+    }
+
+    function loadFeed() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFeed(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(PREF_KEY)) || { intervalHours: 2 };
+      } catch {
+        return { intervalHours: 2 };
+      }
+    }
+
+    function savePrefs(prefs) {
+      localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    }
+
+    function fmtTime(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function fmtDay(ts) {
+      const d = new Date(ts);
+      const today = new Date();
+      const yesterday = new Date(Date.now() - 86400000);
+      if (d.toDateString() === today.toDateString()) return "Hoy";
+      if (d.toDateString() === yesterday.toDateString()) return "Ayer";
+      return d.toLocaleDateString([], { day: "2-digit", month: "short" });
+    }
+
+    function fmtElapsed(ms) {
+      const mins = Math.floor(ms / 60000);
+      if (mins < 1) return "Hace instantes";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `Hace ${m} min`;
+      return `Hace ${h} h ${m} min`;
+    }
+
+    function formatOz(val) {
+      const num = Number(val) || 0;
+      return `${Number(num.toFixed(1))} oz`;
+    }
+
+    function updateNotifUI() {
+      const supported = "Notification" in window;
+      const granted = supported && Notification.permission === "granted";
+      el.notifBadge.textContent = granted ? "Aviso listo" : "Aviso off";
+      el.notifBadge.classList.toggle("active", granted);
+      el.btnNotif.textContent = granted
+        ? "✅ Notificaciones activadas"
+        : "🔔 Activar notificaciones del navegador";
+    }
+
+    function clearAlarmTimers() {
+      if (firstAlarmTimeout) {
+        clearTimeout(firstAlarmTimeout);
+        firstAlarmTimeout = null;
+      }
+      if (repeatAlarmInterval) {
+        clearInterval(repeatAlarmInterval);
+        repeatAlarmInterval = null;
+      }
+    }
+
+    function fireReminderNotification(lastItem, hours) {
+      const horaToma = fmtTime(lastItem.ts);
+      const detalleOz = lastItem.oz ? ` (${formatOz(lastItem.oz)})` : "";
+      const msgBody = `Última toma de Apolo: ${horaToma}${detalleOz} · ${fmtElapsed(Date.now() - lastItem.ts)}.`;
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🍼 Recordatorio bibi de Apolo", {
+          body: msgBody
+        });
+      }
+      showToast(`🍼 Última toma: ${horaToma}${detalleOz}`);
+    }
+
+    // Dispara el primer aviso al cumplirse `hours` desde la última toma,
+    // y luego repite cada `hours` horas recordando cuándo fue la última toma.
+    function scheduleRecurringReminder(hours, lastItem) {
+      clearAlarmTimers();
+      if (!hours || hours <= 0 || !lastItem) return;
+
+      const intervalMs = hours * 3600000;
+      const firstTargetMs = lastItem.ts + intervalMs;
+      const delayUntilFirst = firstTargetMs - Date.now();
+
+      const startRepeating = () => {
+        fireReminderNotification(lastItem, hours);
+        repeatAlarmInterval = setInterval(() => {
+          fireReminderNotification(lastItem, hours);
+        }, intervalMs);
+      };
+
+      if (delayUntilFirst <= 0) {
+        // Ya pasó al menos un ciclo desde la última toma: avisar pronto y seguir cada `hours`
+        firstAlarmTimeout = setTimeout(startRepeating, 1500);
+      } else {
+        firstAlarmTimeout = setTimeout(startRepeating, delayUntilFirst);
+      }
+    }
+
+    function render() {
+      const items = loadFeed();
+      const prefs = loadPrefs();
+      const now = Date.now();
+      const cutoff24h = now - 24 * 3600000;
+
+      const recent24 = items.filter((i) => i.ts >= cutoff24h);
+      const sumOz = recent24.reduce((acc, i) => acc + (Number(i.oz) || 0), 0);
+      el.total24h.textContent = formatOz(sumOz);
+      el.count24h.textContent = String(recent24.length);
+
+      if (!items.length) {
+        el.clockDisplay.textContent = "--:--";
+        el.dateDisplay.textContent = "Aún sin tomas registradas";
+        el.elapsedChip.textContent = "Listo para registrar";
+        el.elapsedChip.classList.remove("due");
+        el.progressLabelLeft.textContent = "Ciclo: cada 2 h";
+        el.progressLabelRight.textContent = "0%";
+        el.progressFill.style.width = "0%";
+        el.progressFill.classList.remove("due");
+        el.feedList.innerHTML = `<li class="empty-state">Toca "Registrar bibi ahora" para guardar la primera toma de Apolo.</li>`;
+        return;
+      }
+
+      const last = items[0];
+      const elapsedMs = Math.max(0, now - last.ts);
+      el.clockDisplay.textContent = fmtTime(last.ts);
+      el.dateDisplay.textContent = `${fmtDay(last.ts)} · ${fmtTime(last.ts)}${last.oz ? ` · ${formatOz(last.oz)}` : ""}`;
+      el.elapsedChip.textContent = `⏱️ ${fmtElapsed(elapsedMs)}`;
+
+      const cycleHours = prefs.intervalHours > 0 ? prefs.intervalHours : 2;
+      const cycleMs = cycleHours * 3600000;
+      const pct = Math.min(100, Math.round((elapsedMs / cycleMs) * 100));
+      const isDue = pct >= 100;
+
+      el.progressLabelLeft.textContent =
+        prefs.intervalHours > 0 ? `Aviso cada ${cycleHours} h` : "Referencia: 2 h";
+      el.progressLabelRight.textContent = `${pct}%`;
+      el.progressFill.style.width = `${pct}%`;
+      el.progressFill.classList.toggle("due", isDue);
+      el.elapsedChip.classList.toggle("due", isDue);
+
+      el.feedList.innerHTML = items
+        .slice(0, 25)
+        .map(
+          (item) => `
+          <li class="feed-item">
+            <div>
+              <div class="feed-time">${fmtTime(item.ts)}</div>
+              <div class="feed-date">${fmtDay(item.ts)} · ${fmtElapsed(Math.max(0, now - item.ts))}</div>
+            </div>
+            <div class="feed-right">
+              ${item.oz ? `<span class="oz-badge">${formatOz(item.oz)}</span>` : ""}
+              <button type="button" class="btn-del" data-id="${item.id}" title="Eliminar" aria-label="Eliminar toma">×</button>
+            </div>
+          </li>
+        `
+        )
+        .join("");
+    }
+
+    document.querySelectorAll(".chip-oz").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.oz) || 0;
+        const current = Number(el.ozInput.value) || 0;
+        el.ozInput.value = Number((current + val).toFixed(1));
+        showToast(`+${val} oz añadidos`);
+      });
+    });
+
+    el.intervalSelect.addEventListener("change", () => {
+      const h = parseFloat(el.intervalSelect.value) || 0;
+      savePrefs({ intervalHours: h });
+      const items = loadFeed();
+      if (items.length) {
+        scheduleRecurringReminder(h, items[0]);
+      } else {
+        clearAlarmTimers();
+      }
+      render();
+    });
+
+    el.btnSave.addEventListener("click", () => {
+      const rawOz = el.ozInput.value.trim() ? Number(el.ozInput.value) : null;
+      const hours = parseFloat(el.intervalSelect.value) || 0;
+      const now = Date.now();
+
+      const newItem = {
+        id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+        ts: now,
+        oz: rawOz && rawOz > 0 ? Number(rawOz.toFixed(1)) : null
+      };
+
+      const items = loadFeed();
+      items.unshift(newItem);
+      saveFeed(items);
+      savePrefs({ intervalHours: hours });
+
+      el.ozInput.value = "";
+      scheduleRecurringReminder(hours, newItem);
+      render();
+      showToast(`🍼 Toma registrada (${fmtTime(now)})`);
+    });
+
+    el.btnNotif.addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        showToast("Este navegador no soporta notificaciones");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateNotifUI();
+      if (perm === "granted") {
+        new Notification("🍼 Bibi de Apolo", {
+          body: "Te recordaremos periódicamente cuándo fue su última toma."
+        });
+        showToast("Notificaciones activadas");
+      } else {
+        showToast("Permiso no concedido");
+      }
+    });
+
+    el.feedList.addEventListener("click", (e) => {
+      const delBtn = e.target.closest(".btn-del");
+      if (!delBtn) return;
+      const id = delBtn.dataset.id;
+      const filtered = loadFeed().filter((i) => i.id !== id);
+      saveFeed(filtered);
+
+      const prefs = loadPrefs();
+      if (filtered.length && prefs.intervalHours > 0) {
+        scheduleRecurringReminder(prefs.intervalHours, filtered[0]);
+      } else {
+        clearAlarmTimers();
+      }
+      render();
+      showToast("Toma eliminada");
+    });
+
+    el.btnCopy.addEventListener("click", async () => {
+      const items = loadFeed().slice(0, 8);
+      if (!items.length) {
+        showToast("No hay tomas para copiar");
+        return;
+      }
+      const lines = items.map(
+        (i) => `• ${fmtDay(i.ts)} ${fmtTime(i.ts)}${i.oz ? ` — ${formatOz(i.oz)}` : ""}`
+      );
+      const text = `🍼 Resumen bibi de Apolo:\n${lines.join("\n")}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Resumen copiado");
+      } catch {
+        showToast("No se pudo copiar automáticamente");
+      }
+    });
+
+    el.btnClear.addEventListener("click", () => {
+      if (!loadFeed().length) return;
+      if (confirm("¿Borrar todo el historial de Apolo?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        clearAlarmTimers();
+        render();
+        showToast("Historial borrado");
+      }
+    });
+
+    const initialPrefs = loadPrefs();
+    const defaultHours = initialPrefs.intervalHours ?? 2;
+    el.intervalSelect.value = String(defaultHours);
+    updateNotifUI();
+
+    const existing = loadFeed();
+    if (existing.length && defaultHours > 0) {
+      scheduleRecurringReminder(defaultHours, existing[0]);
+    }
+
+    render();
+    setInterval(render, 15000);
+  </script>
+</body>
+</html>
